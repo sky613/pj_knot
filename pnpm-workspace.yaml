@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+overrides:
+  react-dom: 19.3.0
+
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+
+patchedDependencies:
+  expo-notifications@58.1.11: patches/expo-notifications@58.1.11.patch

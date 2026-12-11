@@ -1,0 +1,73 @@
+diff --git a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt
+index 439df8abd8f03ab47170581f3a9b801edea8d92b..a622d05fe2b966836edd1944ba65b1009d5ffff4 100644
+--- a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt
++++ b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoSchedulingDelegate.kt
+@@ -3,13 +3,11 @@ package expo.modules.notifications.service.delegates
+ import android.app.AlarmManager
+ import android.app.PendingIntent
+ import android.content.Context
+-import android.os.Build
+ import android.util.Log
+ import androidx.core.app.AlarmManagerCompat
+ import expo.modules.notifications.notifications.interfaces.SchedulableNotificationTrigger
+ import expo.modules.notifications.notifications.model.Notification
+ import expo.modules.notifications.notifications.model.NotificationRequest
+-import expo.modules.notifications.notifications.triggers.AlarmClockAwareTrigger
+ import expo.modules.notifications.notifications.triggers.ChannelAwareTrigger
+ import expo.modules.notifications.service.NotificationsService
+ import expo.modules.notifications.service.interfaces.SchedulingDelegate
+@@ -67,8 +65,7 @@ class ExpoSchedulingDelegate(protected val context: Context) : SchedulingDelegat
+         store.saveNotificationRequest(request)
+         setupAlarm(
+           nextTriggerDate.time,
+-          NotificationsService.createNotificationTrigger(context, request.identifier),
+-          (request.trigger as? AlarmClockAwareTrigger)?.alarmClock == true
++          NotificationsService.createNotificationTrigger(context, request.identifier)
+         )
+       }
+     }
+@@ -107,37 +104,13 @@ class ExpoSchedulingDelegate(protected val context: Context) : SchedulingDelegat
+     }
+   }
+ 
+-  private fun setupAlarm(triggerAtMillis: Long, operation: PendingIntent, alarmClock: Boolean) {
+-    val canScheduleExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+-    when {
+-      !canScheduleExact -> AlarmManagerCompat.setAndAllowWhileIdle(
+-        alarmManager,
+-        AlarmManager.RTC_WAKEUP,
+-        triggerAtMillis,
+-        operation
+-      )
+-      // setAlarmClock() alarms are never adjusted by the system. OEM battery policies defer
+-      // setExactAndAllowWhileIdle() alarms by minutes on some devices but leave these alone.
+-      alarmClock -> alarmManager.setAlarmClock(
+-        AlarmManager.AlarmClockInfo(triggerAtMillis, launchAppIntent()),
+-        operation
+-      )
+-      else -> AlarmManagerCompat.setExactAndAllowWhileIdle(
+-        alarmManager,
+-        AlarmManager.RTC_WAKEUP,
+-        triggerAtMillis,
+-        operation
+-      )
+-    }
+-  }
+-
+-  private fun launchAppIntent(): PendingIntent? {
+-    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+-    return PendingIntent.getActivity(
+-      context,
+-      0,
+-      intent,
+-      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
++  private fun setupAlarm(triggerAtMillis: Long, operation: PendingIntent) {
++    // KNOT reminders use an inexact alarm on every Android version.
++    AlarmManagerCompat.setAndAllowWhileIdle(
++      alarmManager,
++      AlarmManager.RTC_WAKEUP,
++      triggerAtMillis,
++      operation
+     )
+   }
+ }

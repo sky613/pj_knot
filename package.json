@@ -1,0 +1,14 @@
+{
+  "name": "knot",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "pnpm --filter @knot/mobile start",
+    "android": "pnpm --filter @knot/mobile android",
+    "typecheck": "pnpm --filter @knot/mobile typecheck",
+    "lint": "pnpm --filter @knot/mobile lint"
+  }
+}
